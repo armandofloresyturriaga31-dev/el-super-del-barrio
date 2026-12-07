@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Súper del Barrio</title>
+  <meta name="description" content="Catálogo de El Súper del Barrio">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="store.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="mark">SB</div><div><h1>El Súper del Barrio</h1><p>Productos para tu hogar y tu familia</p></div></div>
+    <a class="admin-link" href="admin.html">Administrar</a>
+  </header>
+  <main class="wrap">
+    <section class="hero"><div><span class="eyebrow">CERCA DE TI</span><h2>Todo lo que necesitas,<br>en un solo lugar.</h2><p>Explora el catálogo y prepara tu pedido por WhatsApp.</p></div></section>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Buscar productos…">
+      <select id="category"><option value="">Todas las categorías</option></select>
+    </div>
+    <section><div class="section-head"><h2>Productos al por mayor</h2><div class="currency"><button class="active" data-currency="CUP">CUP</button><button data-currency="USD">USD</button></div></div><div id="wholesale" class="products"></div></section>
+    <section><div class="section-head"><h2>Combos familiares</h2><span class="pill">Precios en USD</span></div><div id="combos" class="products"></div></section>
+    <section class="cart">
+      <div class="section-head"><h2>Tu pedido</h2><button id="clear" class="quiet">Vaciar</button></div>
+      <div id="cart-items" class="cart-items">Aún no has añadido productos.</div>
+      <div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
+      <div class="checkout">
+        <label>Tu nombre<input id="buyer" placeholder="Nombre de quien compra"></label>
+        <label>Tu teléfono<input id="buyerPhone" placeholder="Teléfono de contacto"></label>
+        <div id="recipient-fields" class="hidden">
+          <label>Nombre de quien recibe en Cuba<input id="recipient" placeholder="Nombre del familiar"></label>
+          <label>Teléfono de quien recibe<input id="recipientPhone" placeholder="Teléfono del familiar"></label>
+          <label>Dirección de entrega en Cuba<input id="address" placeholder="Dirección completa"></label>
+        </div>
+        <label>Notas<textarea id="notes" rows="2" placeholder="Indicaciones adicionales (opcional)"></textarea></label>
+        <button id="send" class="primary">Enviar pedido por WhatsApp</button>
+        <p class="hint">El pedido se prepara en WhatsApp. No se realiza ningún cobro en esta página.</p>
+      </div>
+    </section>
+  </main>
+  <footer>© El Súper del Barrio</footer>
+  <div id="notice" class="notice" role="status"></div>
+</body>
+</html>
