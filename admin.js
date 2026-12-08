@@ -177,8 +177,8 @@ async function loadReviews(){
 }
 $('admin-reviews').addEventListener('click',async e=>{
  const b=e.target.closest('.review-status'),del=e.target.closest('.review-delete');
- if(b){b.disabled=true;const {error}=await db.from('customer_reviews').update({status:b.dataset.status}).eq('id',b.dataset.id);msg('reviews-panel',error?'No se pudo actualizar la opinión.':b.dataset.status==='approved'?'Opinión publicada.':'Opinión retirada.');await loadReviews();}
- if(del&&confirm('¿Eliminar esta opinión?')){const {error}=await db.from('customer_reviews').delete().eq('id',del.dataset.id);msg('reviews-panel',error?'No se pudo borrar la opinión.':'Opinión eliminada.');await loadReviews();}
+ if(b){b.disabled=true;const {error}=await db.from('customer_reviews').update({status:b.dataset.status}).eq('id',b.dataset.id);notice(error?'No se pudo actualizar la opinión.':b.dataset.status==='approved'?'Opinión publicada.':'Opinión retirada.');await loadReviews();}
+ if(del&&confirm('¿Eliminar esta opinión?')){const {error}=await db.from('customer_reviews').delete().eq('id',del.dataset.id);notice(error?'No se pudo borrar la opinión.':'Opinión eliminada.');await loadReviews();}
 });
 async function loadCelebrations(){
  const {data,error}=await db.from('store_celebrations').select('*').order('sort_order').order('name');
