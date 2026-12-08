@@ -1,4 +1,4 @@
--- Funciones adicionales inspiradas en Mercadito Doña Loly para El Súper del Barrio.
+-- Funciones adicionales para El Súper del Barrio. Sin módulo de celebraciones.
 -- Ejecutar una sola vez en Supabase > SQL Editor.
 -- No incluye tasas de elTOQUE ni calculadora de divisas.
 
@@ -97,40 +97,9 @@ create policy "Admins manage sales records" on public.sales_records
   with check (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
 create index if not exists sales_records_created_at_idx on public.sales_records (created_at desc);
 
--- Campañas y decoraciones temporales, con una sola activa a la vez.
-create table if not exists public.store_celebrations (
-  id uuid primary key default gen_random_uuid(),
-  slug text not null unique,
-  name text not null check (char_length(name) between 2 and 80),
-  celebration_date text null check (celebration_date is null or char_length(celebration_date) <= 40),
-  decoration_theme text not null default 'festivo'
-    check (decoration_theme in ('navidad','ano-nuevo','romantico','patrio','madres','padres','verano','escolar','halloween','festivo')),
-  message text null check (message is null or char_length(message) <= 120),
-  is_active boolean not null default false,
-  sort_order integer not null default 0,
-  created_at timestamptz not null default now()
-);
-create unique index if not exists one_active_store_celebration
-  on public.store_celebrations (is_active) where is_active = true;
-alter table public.store_celebrations enable row level security;
-revoke all on public.store_celebrations from anon, authenticated;
-grant select on public.store_celebrations to anon, authenticated;
-grant insert, update, delete on public.store_celebrations to authenticated;
-drop policy if exists "Public read active celebration" on public.store_celebrations;
-create policy "Public read active celebration" on public.store_celebrations
-  for select to anon, authenticated using (
-    is_active
-    or exists (select 1 from public.admin_users a where a.user_id = (select auth.uid()))
-  );
-drop policy if exists "Admins manage celebrations" on public.store_celebrations;
-create policy "Admins manage celebrations" on public.store_celebrations
-  for all to authenticated
-  using (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())))
-  with check (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
-
 -- Verificación de las tablas y columnas añadidas.
 select table_name
 from information_schema.tables
 where table_schema = 'public'
-  and table_name in ('customer_reviews','site_events','sales_records','store_celebrations')
+  and table_name in ('customer_reviews','site_events','sales_records')
 order by table_name;
