@@ -1,4 +1,4 @@
-const CACHE_NAME='esb-shell-v3';
+const CACHE_NAME='esb-shell-v4';
 const IMAGE_CACHE='esb-images-v1';
 const SHELL=['./','./index.html','./styles.css','./store.js','./config.js','./privacidad.html'];
 self.addEventListener('install',event=>{
