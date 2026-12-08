@@ -65,6 +65,7 @@ alter table public.site_events enable row level security;
 revoke all on public.site_events from anon, authenticated;
 grant insert on public.site_events to anon, authenticated;
 grant select on public.site_events to authenticated;
+grant usage, select on sequence public.site_events_id_seq to anon, authenticated;
 drop policy if exists "Visitors record basic site events" on public.site_events;
 create policy "Visitors record basic site events" on public.site_events
   for insert to anon, authenticated with check (
