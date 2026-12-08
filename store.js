@@ -219,12 +219,17 @@ async function loadProducts(){
  if(result.error&&/stock|featured|sort_order/i.test(result.error.message||'')){
   result=await db.from('products').select('id,name,description,image_url,category_id,product_type,price_cup,price_usd,active,created_at').eq('active',true).order('created_at',{ascending:false});
  }
- if(result.error)throw result.error;
+ if(result.error){
+  try{const cached=JSON.parse(localStorage.getItem('esb-catalog-v1')||'[]');if(Array.isArray(cached)&&cached.length){products=cached;restoreCart();draw();cartRender();notice('Mostrando el último catálogo guardado. Algunas funciones necesitan conexión.');return;}}catch(_){}
+  throw result.error;
+ }
  products=(result.data||[]).map(p=>({...p,stock:p.stock??null,featured:!!p.featured}));
+ try{localStorage.setItem('esb-catalog-v1',JSON.stringify(products));}catch(_){}
  restoreCart();draw();cartRender();
 }
 async function init(){
  $('year').textContent=new Date().getFullYear();$('orderForm').dataset.startedAt=String(Date.now());$('reviewForm').dataset.startedAt=String(Date.now());
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
  addEventListeners();
  event('page_view');
  try{await loadProducts();}catch(err){console.error(err);$('products').innerHTML='<div class="empty">No pudimos cargar el catálogo. Comprueba tu conexión e inténtalo de nuevo.</div>';}
