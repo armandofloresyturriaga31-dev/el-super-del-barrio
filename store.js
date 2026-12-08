@@ -205,14 +205,12 @@ async function loadSecondary(){
  const [catRes,zoneRes,settingsRes,seasonRes]=await Promise.allSettled([
   catQuery,
   db.from('delivery_zones').select('id,name,fee,currency,sort_order').eq('active',true).order('sort_order').order('name'),
-  db.from('store_settings').select('setting_value').eq('setting_key','store_profile').maybeSingle(),
-  db.from('store_celebrations').select('name,message,decoration_theme').eq('is_active',true).maybeSingle()
+  db.from('store_settings').select('setting_value').eq('setting_key','store_profile').maybeSingle()
  ]);
  if(catRes.status==='fulfilled'&&!catRes.value.error){categories=catRes.value.data||[];renderCategories();draw();}
  else {const fallback=await db.from('categories').select('id,name').order('name');if(!fallback.error){categories=(fallback.data||[]).map(c=>({...c,active:true}));renderCategories();draw();}}
  if(zoneRes.status==='fulfilled'&&!zoneRes.value.error){zones=zoneRes.value.data||[];$('deliveryZone').innerHTML='<option value="">Selecciona tu zona</option>'+zones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.name)+' · '+money(z.fee,z.currency)+'</option>').join('');renderSettings();cartRender();}
  if(settingsRes.status==='fulfilled'&&!settingsRes.value.error){profile=settingsRes.value.data?.setting_value||{};renderSettings();}
- if(seasonRes.status==='fulfilled'&&!seasonRes.value.error&&seasonRes.value.data){$('seasonalBadge').textContent=seasonRes.value.data.message||seasonRes.value.data.name;$('seasonalBadge').hidden=false;}
 }
 async function loadProducts(){
  let result=await db.from('products').select('id,name,description,image_url,category_id,product_type,price_cup,price_usd,active,stock,featured,sort_order,created_at').eq('active',true).order('sort_order').order('created_at',{ascending:false});
