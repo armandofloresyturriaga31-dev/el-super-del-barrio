@@ -11,8 +11,41 @@
  function clearForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;currentImage=null;$("image-preview").innerHTML="";showPriceFields();}
  function showPriceFields(){const combo=$("product-type").value==="combo";$("wholesale-prices").classList.toggle("hidden",combo);$("combo-price").classList.toggle("hidden",!combo);}
  async function toggle(id,active){const {error}=await db.from("products").update({active:!active}).eq("id",id);msg("product-msg",error?"No se pudo cambiar la visibilidad.":"Visibilidad actualizada.");await loadProducts();}
- async function checkSession(){const {data}=await db.auth.getSession();if(data.session){const {data:admin}=await db.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(!admin){await db.auth.signOut();msg("login-msg","Esta cuenta no está autorizada como administradora.");setIn(false);return;}setIn(true);await loadCats();await loadProducts();}else setIn(false);}
+
+ const ORDER_STATUSES=["pendiente","confirmado","preparando","listo","entregado","cancelado"];
+ async function loadOrders(){
+  const box=$("admin-orders");if(!box)return;
+  msg("orders-msg","Cargando pedidos…");
+  const result=await db.from("customer_orders").select("id,order_number,created_at,status,customer_name,customer_phone,recipient_name,recipient_phone,delivery_address,notes,total_cup,total_usd").order("created_at",{ascending:false}).limit(100);
+  if(result.error){box.textContent="No se pudieron cargar los pedidos.";msg("orders-msg","Comprueba los permisos de lectura.");return;}
+  const orders=result.data||[];
+  if(!orders.length){box.textContent="Todavía no hay pedidos recibidos.";msg("orders-msg","");return;}
+  const ids=orders.map(o=>o.id);
+  const itemResult=await db.from("customer_order_items").select("order_id,product_name,quantity,currency,subtotal").in("order_id",ids);
+  if(itemResult.error){box.textContent="No se pudieron cargar los detalles de los pedidos.";msg("orders-msg","Comprueba los permisos de customer_order_items.");return;}
+  const grouped={};(itemResult.data||[]).forEach(i=>{if(!grouped[i.order_id])grouped[i.order_id]=[];grouped[i.order_id].push(i);});
+  box.innerHTML=orders.map(o=>{
+   const lines=(grouped[o.id]||[]).map(i=>"<li>"+esc(i.product_name)+" × "+i.quantity+" — "+esc(i.currency)+" "+Number(i.subtotal).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</li>").join("");
+   const opts=ORDER_STATUSES.map(s=>"<option value='"+s+"' "+(s===o.status?"selected":"")+">"+s+"</option>").join("");
+   let html="<article class='order-card'><div class='order-head'><div><b>"+esc(o.order_number)+"</b><small>"+new Date(o.created_at).toLocaleString("es-ES")+" · "+esc(o.customer_name)+"</small></div><label class='status-control'>Estado<select class='order-status' data-id='"+o.id+"'>"+opts+"</select></label></div><ul>"+(lines||"<li>Sin artículos</li>")+"</ul>";
+   html+="<div class='order-details'><p><b>Comprador:</b> "+esc(o.customer_name)+" · "+esc(o.customer_phone||"Sin teléfono")+"</p>";
+   if(o.recipient_name)html+="<p><b>Recibe:</b> "+esc(o.recipient_name)+" · "+esc(o.recipient_phone||"")+"</p>";
+   if(o.delivery_address)html+="<p><b>Dirección:</b> "+esc(o.delivery_address)+"</p>";
+   if(o.notes)html+="<p><b>Notas:</b> "+esc(o.notes)+"</p>";
+   html+="</div><div class='order-total'><b>Total CUP: "+Number(o.total_cup||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b><b>Total USD: "+Number(o.total_usd||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b></div></article>";
+   return html;
+  }).join("");
+  box.querySelectorAll(".order-status").forEach(s=>s.onchange=async()=>{
+   s.disabled=true;
+   const update=await db.from("customer_orders").update({status:s.value}).eq("id",s.dataset.id);
+   msg("orders-msg",update.error?"No se pudo actualizar el estado.":"Estado del pedido actualizado.");
+   s.disabled=false;
+  });
+  msg("orders-msg",orders.length+" pedido(s) más recientes.");
+ }
+ async function checkSession(){const {data}=await db.auth.getSession();if(data.session){const {data:admin}=await db.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(!admin){await db.auth.signOut();msg("login-msg","Esta cuenta no está autorizada como administradora.");setIn(false);return;}setIn(true);await loadCats();await loadProducts();await loadOrders();}else setIn(false);}
  $("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){msg("login-msg","No se pudo iniciar sesión. Comprueba los datos.");return;}await checkSession();};
+ $("refresh-orders")&&($("refresh-orders").onclick=loadOrders);
  $("logout").onclick=async()=>{await db.auth.signOut();setIn(false);};
  $("category-form").onsubmit=async e=>{e.preventDefault();const {error}=await db.from("categories").insert({name:$("category-name").value.trim()});msg("category-msg",error?"No se pudo guardar. Puede que ya exista.":"Categoría guardada.");$("category-name").value="";await loadCats();};
  $("product-type").onchange=showPriceFields;$("reset-product").onclick=clearForm;
