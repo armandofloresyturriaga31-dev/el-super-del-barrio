@@ -1,4 +1,4 @@
-const CACHE_NAME='esb-shell-v2';
+const CACHE_NAME='esb-shell-v3';
 const IMAGE_CACHE='esb-images-v1';
 const SHELL=['./','./index.html','./styles.css','./store.js','./config.js','./privacidad.html'];
 self.addEventListener('install',event=>{
@@ -11,7 +11,11 @@ self.addEventListener('fetch',event=>{
  const req=event.request;if(req.method!=='GET')return;
  const url=new URL(req.url);
  if(req.mode==='navigate'){
-  event.respondWith(fetch(req).then(response=>{const copy=response.clone();caches.open(CACHE_NAME).then(c=>c.put('./index.html',copy));return response;}).catch(()=>caches.match('./index.html')));
+  event.respondWith(fetch(req).then(response=>{
+   const copy=response.clone();
+   caches.open(CACHE_NAME).then(cache=>cache.put(req,copy));
+   return response;
+  }).catch(()=>caches.match(req).then(hit=>hit||caches.match('./index.html'))));
   return;
  }
  if(req.destination==='image'){
