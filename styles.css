@@ -135,3 +135,8 @@ body{background:var(--sb-cream);color:var(--sb-ink);font-family:Inter,ui-sans-se
  .hero-actions{gap:7px}.hero-primary,.hero-secondary{padding:11px 12px;font-size:10px}
  .hero-assurance{display:grid;grid-template-columns:1fr 1fr}
 }
+
+/* Ajustes finales de navegación y panel */
+.store-header{border:0;border-bottom:1px solid var(--sb-line);border-radius:0}
+#dashboard>.section-head{padding:19px 22px;background:linear-gradient(110deg,#eaf4eb,#fff2dc);border:1px solid #e1e9dc;border-radius:18px}
+@media(max-width:760px){#dashboard>.section-head{padding:15px;align-items:flex-start;flex-wrap:wrap}}
