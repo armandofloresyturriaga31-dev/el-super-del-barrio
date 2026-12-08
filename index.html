@@ -1,30 +1,92 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El Súper del Barrio</title><meta name="description" content="Catálogo de El Súper del Barrio"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="store.js"></script></head>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b30">
+<title>El Súper del Barrio | Catálogo y pedidos</title>
+<meta name="description" content="Explora el catálogo de El Súper del Barrio, encuentra productos y prepara tu pedido para coordinarlo por WhatsApp.">
+<meta name="robots" content="index,follow">
+<link rel="preconnect" href="https://wiosfebpjvzcvrkbnfbj.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="config.js"></script>
+<script defer src="store.js"></script>
+</head>
 <body>
-<div class="announcement"><span>✦</span> Bienvenido a El Súper del Barrio · Tu compra fácil y cerca de ti <span class="announcement-right">Calidad y buenos precios</span></div>
+<div class="announcement"><span>✦</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Calidad y buenos precios</span></div>
 <header class="top store-header">
-  <a class="brand" href="#inicio" aria-label="El Súper del Barrio, inicio">
-    <img class="brand-logo" src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="Logotipo de El Súper del Barrio">
-    <span class="brand-copy"><h1 id="store-title">El Súper del Barrio</h1><small>Productos para tu hogar y tu familia</small></span>
-  </a>
-  <nav class="main-nav" aria-label="Navegación principal"><a href="#catalogo">Productos</a><a href="#combos-section">Combos</a><a href="#pedido">Tu pedido</a></nav>
-  <div class="header-actions"><a class="admin-link" href="admin.html">⚙ Administrar</a><a class="cart-jump" href="#pedido">🛒 Mi pedido</a></div>
+ <a class="brand" href="#inicio" aria-label="El Súper del Barrio, inicio">
+  <img class="brand-logo" src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="Logotipo de El Súper del Barrio" width="54" height="48" fetchpriority="high" decoding="async">
+  <span class="brand-copy"><strong id="store-title">El Súper del Barrio</strong><small id="store-tagline">Tu tienda de confianza</small></span>
+ </a>
+ <nav class="main-nav" aria-label="Navegación principal"><a href="#catalogo">Productos</a><a href="#opiniones">Opiniones</a><a href="#contacto">Contacto</a></nav>
+ <div class="header-actions"><a class="admin-link" href="admin.html">⚙ Administración</a><button class="cart-jump" id="cartJump" type="button">🛒 Carrito <span id="cartCount">0</span></button></div>
 </header>
+<div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <main class="wrap" id="inicio">
 <section class="hero store-hero" aria-label="Bienvenida a El Súper del Barrio">
-  <div class="hero-copy">
-    <span class="hero-kicker">✦ TU MERCADO DE CONFIANZA</span>
-    <h2>Todo lo que necesitas, <em>más cerca de ti.</em></h2>
-    <p>Encuentra productos para tu hogar y tu familia. Explora el catálogo, arma tu pedido y coordina fácilmente por WhatsApp.</p>
-    <div class="hero-actions"><a class="hero-primary" href="#catalogo">Explorar productos <span>→</span></a><a class="hero-secondary" href="#pedido">Preparar mi pedido</a></div>
-    <div class="hero-assurance"><span>✓ Compra sencilla</span><span>✓ Atención cercana</span><span>✓ Pedido por WhatsApp</span></div>
-    <p id="store-announcement" class="visually-hidden"></p><small id="store-details" class="visually-hidden"></small>
-  </div>
-  <div class="hero-art"><div class="hero-art-glow"></div><div class="hero-logo-frame"><img class="hero-logo" src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="Logotipo oficial de El Súper del Barrio"></div><span class="hero-sticker">🛍️ Tu compra, más fácil</span></div>
+ <div class="hero-copy">
+  <span class="hero-kicker">✦ TU MERCADO DE CONFIANZA</span>
+  <h1>Todo lo que necesitas, <em>más cerca de ti.</em></h1>
+  <p id="heroDescription">Encuentra productos para tu hogar y tu familia. Explora el catálogo, arma tu pedido y coordina fácilmente por WhatsApp.</p>
+  <div class="hero-actions"><a class="hero-primary" id="heroWhats" href="https://wa.me/5351487790" target="_blank" rel="noopener">Comprar por WhatsApp <span>→</span></a><a class="hero-secondary" href="#catalogo">Explorar productos</a></div>
+  <div class="hero-assurance"><span>✓ Compra sencilla</span><span>✓ Atención cercana</span><span>✓ Pedido por WhatsApp</span></div>
+ </div>
+ <div class="hero-art" id="heroArt"><div class="hero-art-glow"></div><div class="hero-logo-frame"><img class="hero-logo" id="heroImage" src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="El Súper del Barrio" width="360" height="255" decoding="async"></div><span class="hero-sticker">🛍️ Tu compra, más fácil</span></div>
 </section>
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Elige lo que necesitas</small></span></div><div><span class="promo-icon">📦</span><span><strong>Combos familiares</strong><small>Opciones para compartir</small></span></div><div><span class="promo-icon">💬</span><span><strong>Atención directa</strong><small>Coordina por WhatsApp</small></span></div></div>
-<section class="catalog-section" id="catalogo"><div class="catalog-intro"><span class="section-kicker">CATÁLOGO</span><h2>Encuentra lo que buscas</h2><p>Explora nuestros productos y selecciona tus favoritos.</p></div><div class="toolbar"><input id="search" type="search" placeholder="Buscar productos…"><select id="category"><option value="">Todas las categorías</option></select></div>
-<section class="catalog-group"><div class="section-head"><h2>Productos al por mayor</h2><div class="currency"><button class="active" data-currency="CUP">CUP</button><button data-currency="USD">USD</button></div></div><div id="wholesale" class="products"></div></section>
-<section class="catalog-group" id="combos-section"><div class="section-head"><h2>Combos familiares</h2><span class="pill">Precios en USD</span></div><div id="combos" class="products"></div></section>
-</section><section class="cart" id="pedido"><div class="section-head"><h2>Tu pedido</h2><button id="clear" class="quiet">Vaciar</button></div><div id="cart-items">Aún no has añadido productos.</div><div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
-<div class="checkout"><label>Tu nombre<input id="buyer" placeholder="Nombre de quien compra"></label><label>Tu teléfono<input id="buyerPhone" placeholder="Teléfono de contacto"></label><label>Zona de entrega<select id="delivery-zone"><option value="">Selecciona una zona (si corresponde)</option></select><small id="delivery-fee-hint">La tarifa se confirmará al seleccionar una zona.</small></label><div id="recipient-fields" class="hidden"><label>Nombre de quien recibe en Cuba<input id="recipient"></label><label>Teléfono de quien recibe<input id="recipientPhone"></label><label>Dirección de entrega en Cuba<input id="address"></label></div><label>Notas<textarea id="notes" rows="2"></textarea></label><button id="send" class="primary">Enviar pedido por WhatsApp</button><p class="hint">El pedido se prepara en WhatsApp. Esta página no cobra ni procesa pagos.</p></div></section></main><footer class="site-footer"><img src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="Logotipo de El Súper del Barrio"><span>© El Súper del Barrio</span></footer><div id="notice" class="notice" role="status"></div></body></html>
+<section class="delivery-info-card" id="deliveryInfoCard" aria-label="Información de entrega">
+ <div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span id="deliveryZonesText">Consulta disponibilidad</span></div><div><strong>🕒 Horarios</strong><span id="deliveryHoursText">Consulta por WhatsApp</span></div><div><strong>💵 Coste de entrega</strong><span id="deliveryFeesText">Se confirma al pedir</span></div><div><strong>🏪 Recogida</strong><span id="pickupInfoText">Coordina por WhatsApp</span></div></div>
+ <p id="deliveryExtraText">La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p>
+</section>
+<section class="catalog-section" id="catalogo">
+ <div class="catalog-intro"><span class="section-kicker">CATÁLOGO</span><h2>Encuentra lo que buscas</h2><p>Explora nuestros productos y selecciona tus favoritos.</p></div>
+ <div class="toolbar"><input id="search" type="search" placeholder="Busca arroz, café, detergente…" aria-label="Buscar productos" autocomplete="off"><select id="category" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select></div>
+ <div class="catalog-meta"><span id="catalogCount">Cargando catálogo…</span><div class="currency" aria-label="Moneda de precios"><button type="button" data-currency="CUP" class="active">CUP</button><button type="button" data-currency="USD">USD</button></div></div>
+ <div id="products"><div class="empty">Cargando productos…</div></div>
+</section>
+<section class="cart-panel" id="cartPanel" aria-labelledby="cartTitle">
+ <div class="cart-heading"><h2 id="cartTitle">Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir</button><button class="clear-cart" id="clearCart" type="button">Vaciar</button></div></div>
+ <div id="cartItems"></div>
+ <section class="order-breakdown" aria-label="Desglose de la compra"><h3>Desglose de tu compra</h3><div id="cartSubtotalRows"></div><div class="breakdown-row"><span id="deliveryLabel">Envío · Recogida en tienda</span><strong id="deliveryAmount">Gratis</strong></div><div class="breakdown-row total"><span>Total estimado</span><strong id="cartTotal">0 CUP</strong></div></section>
+ <form id="orderForm" class="order-form">
+  <div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+  <h3>Datos para preparar tu pedido</h3>
+  <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
+  <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
+  <fieldset><legend>¿Cómo quieres recibir tu pedido? *</legend><label class="choice"><input type="radio" name="delivery" value="pickup" checked> Recogida en tienda</label><label class="choice"><input type="radio" name="delivery" value="home"> Entrega a domicilio</label></fieldset>
+  <div id="deliveryFields" hidden>
+   <label>Zona de entrega *<select id="deliveryZone" required><option value="">Selecciona tu zona</option></select></label>
+   <label>Dirección de entrega *<textarea id="customerAddress" rows="2" maxlength="250" placeholder="Calle, número, entre calles, reparto…"></textarea></label>
+   <label>¿Con cuánto efectivo pagarás? *<input id="cashAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Importe que entregarás"></label>
+   <small>Indica el efectivo que entregarás para calcular el vuelto. La tienda confirmará el importe final.</small>
+   <div id="changePreview" class="change-preview" aria-live="polite">El vuelto estimado aparecerá aquí.</div>
+  </div>
+  <label>Notas adicionales<textarea id="orderNotes" rows="2" maxlength="300" placeholder="Indicaciones para preparar o entregar el pedido"></textarea></label>
+  <p class="cash-note">El pago se coordina directamente con la tienda. Esta página no procesa pagos online.</p>
+  <div class="order-actions"><button class="receipt-print" id="printReceipt" type="button">▤ Comprobante / Guardar PDF</button><label class="privacy-consent"><input id="orderConsent" type="checkbox" required><span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto enviar estos datos para preparar el pedido.</span></label><button class="checkout" type="submit">Guardar pedido y continuar por WhatsApp</button></div>
+ </form>
+</section>
+<section class="reviews-section" id="opiniones" aria-labelledby="reviewsTitle">
+ <h2 id="reviewsTitle">⭐ Nuestros clientes opinan</h2><p class="reviews-intro">Tu experiencia nos ayuda a seguir mejorando. Comparte cómo fue tu compra.</p>
+ <div class="review-summary"><strong id="reviewAverage">—</strong><span><span class="review-stars" id="reviewAverageStars">☆☆☆☆☆</span><small id="reviewCount">Todavía no hay valoraciones publicadas</small></span></div>
+ <div class="review-list" id="reviewList"><div class="reviews-empty">Cargando opiniones…</div></div>
+ <form class="review-form" id="reviewForm">
+  <div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+  <h3>Comparte tu experiencia</h3>
+  <label>Tu valoración<select id="reviewRating" required><option value="">Selecciona las estrellas</option><option value="5">★★★★★ · Excelente</option><option value="4">★★★★☆ · Muy buena</option><option value="3">★★★☆☆ · Buena</option><option value="2">★★☆☆☆ · Puede mejorar</option><option value="1">★☆☆☆☆ · Mala</option></select></label>
+  <label>Nombre o iniciales (opcional)<input id="reviewName" maxlength="40" placeholder="Ej.: María o M."></label>
+  <label>Tu comentario<textarea id="reviewComment" maxlength="300" required placeholder="Cuéntanos sobre la atención, los productos o la entrega…"></textarea></label>
+  <label class="privacy-consent"><input id="reviewConsent" type="checkbox" required><span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto enviar esta opinión para revisión.</span></label>
+  <button class="review-submit" type="submit">Enviar valoración</button><p class="review-privacy">Tu opinión quedará pendiente de revisión antes de publicarse.</p><p class="review-feedback" id="reviewFeedback" role="status" aria-live="polite"></p>
+ </form>
+</section>
+</main>
+<a class="float-wa" id="floatingWhats" href="https://wa.me/5351487790" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
+<footer id="contacto" class="site-footer"><img src="https://raw.githubusercontent.com/armandofloresyturriaga31-dev/el-super-del-barrio/main/IMG-20261129-WA0034.jpg" alt="" width="70" height="62" loading="lazy" decoding="async"><strong id="footerName">El Súper del Barrio</strong><p>Pedidos y consultas por WhatsApp · Gracias por preferirnos</p><a id="footerWhats" href="https://wa.me/5351487790" target="_blank" rel="noopener">Contactar con la tienda</a><a href="privacidad.html">Aviso de privacidad</a><small>© <span id="year"></span> El Súper del Barrio</small></footer>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"><div class="modal-card"><button class="modal-close" id="modalClose" type="button" aria-label="Cerrar">×</button><div class="modal-image" id="modalImage">🛍️</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-price" id="modalPrice"></div><div id="modalStock"></div><button class="checkout" id="modalAdd" type="button">Añadir al carrito</button></div></div>
+</body>
+</html>
