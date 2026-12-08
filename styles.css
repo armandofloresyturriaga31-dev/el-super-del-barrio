@@ -379,3 +379,8 @@ body{background:var(--sb-cream);color:var(--sb-ink);font-family:Inter,ui-sans-se
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.privacy-page{max-width:850px;margin:25px auto;padding:clamp(20px,4vw,38px);line-height:1.7}
+.privacy-page h1{margin:12px 0 16px;color:var(--sb-forest);font-size:32px}
+.privacy-page h2{margin:23px 0 7px;color:var(--sb-forest);font-size:17px}
+.privacy-page p{color:#627368;font-size:13px}
