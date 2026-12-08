@@ -247,6 +247,7 @@ $('login').addEventListener('click',async()=>{
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();setLoggedIn(false);});
 $('refresh-all').addEventListener('click',refreshAll);$('refresh-orders').addEventListener('click',loadOrders);$('analytics-range').addEventListener('change',loadAnalytics);
 document.addEventListener('DOMContentLoaded',async()=>{
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
  $('product-type').value='mayorista';showPriceFields();
  const {data:{session}}=await db.auth.getSession();if(session)await boot();
 });
