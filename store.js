@@ -201,13 +201,15 @@ async function submitReview(e){
  finally{button.disabled=false;delete form.dataset.submitting;form.dataset.startedAt=String(Date.now());}
 }
 async function loadSecondary(){
+ let catQuery=db.from('categories').select('id,name,active,sort_order').order('sort_order').order('name');
  const [catRes,zoneRes,settingsRes,seasonRes]=await Promise.allSettled([
-  db.from('categories').select('id,name,active,sort_order').order('sort_order').order('name'),
+  catQuery,
   db.from('delivery_zones').select('id,name,fee,currency,sort_order').eq('active',true).order('sort_order').order('name'),
   db.from('store_settings').select('setting_value').eq('setting_key','store_profile').maybeSingle(),
   db.from('store_celebrations').select('name,message,decoration_theme').eq('is_active',true).maybeSingle()
  ]);
  if(catRes.status==='fulfilled'&&!catRes.value.error){categories=catRes.value.data||[];renderCategories();draw();}
+ else {const fallback=await db.from('categories').select('id,name').order('name');if(!fallback.error){categories=(fallback.data||[]).map(c=>({...c,active:true}));renderCategories();draw();}}
  if(zoneRes.status==='fulfilled'&&!zoneRes.value.error){zones=zoneRes.value.data||[];$('deliveryZone').innerHTML='<option value="">Selecciona tu zona</option>'+zones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.name)+' · '+money(z.fee,z.currency)+'</option>').join('');renderSettings();cartRender();}
  if(settingsRes.status==='fulfilled'&&!settingsRes.value.error){profile=settingsRes.value.data?.setting_value||{};renderSettings();}
  if(seasonRes.status==='fulfilled'&&!seasonRes.value.error&&seasonRes.value.data){$('seasonalBadge').textContent=seasonRes.value.data.message||seasonRes.value.data.name;$('seasonalBadge').hidden=false;}
