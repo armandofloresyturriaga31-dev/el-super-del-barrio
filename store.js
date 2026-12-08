@@ -13,42 +13,36 @@
  $("search").oninput=render;$("category").onchange=render;document.querySelectorAll("[data-currency]").forEach(b=>b.onclick=()=>{currency=b.dataset.currency;render();});$("clear").onclick=()=>{cart=[];drawCart();};
  $("send").onclick=async()=>{
   if(!cart.length){notice("Añade al menos un producto.");return;}
-  const combo=cart.some(x=>x.type==="combo");
-  const buyer=$("buyer").value.trim();
+  const combo=cart.some(x=>x.type==="combo"),buyer=$("buyer").value.trim();
   if(!buyer){notice("Escribe el nombre de quien compra.");return;}
   if(combo&&(!$("recipient").value.trim()||!$("address").value.trim())){notice("Completa los datos de entrega del combo.");return;}
-  const btn=$("send");
-  btn.disabled=true;btn.textContent="Guardando pedido…";
+  const btn=$("send");btn.disabled=true;btn.textContent="Guardando pedido…";
   const popup=window.open("about:blank","_blank");
   try{
-   const items=cart.map(x=>({product_id:x.id,quantity:x.qty,currency:x.currency}));
    const {data,error}=await db.rpc("create_customer_order",{
-    p_customer_name:buyer,
-    p_customer_phone:$("buyerPhone").value.trim()||null,
-    p_recipient_name:$("recipient").value.trim()||null,
-    p_recipient_phone:$("recipientPhone").value.trim()||null,
-    p_delivery_address:$("address").value.trim()||null,
-    p_notes:$("notes").value.trim()||null,
-    p_items:items
+    p_customer_name:buyer,p_customer_phone:$("buyerPhone").value.trim()||null,
+    p_recipient_name:$("recipient").value.trim()||null,p_recipient_phone:$("recipientPhone").value.trim()||null,
+    p_delivery_address:$("address").value.trim()||null,p_notes:$("notes").value.trim()||null,
+    p_items:cart.map(x=>({product_id:x.id,quantity:x.qty,currency:x.currency}))
    });
    if(error)throw error;
    const order=Array.isArray(data)?data[0]:data;
    if(!order||!order.order_number)throw new Error("No se recibió la confirmación del pedido.");
-   let m=\`Pedido \${order.order_number} — El Súper del Barrio\\n\\n\`;
-   cart.forEach(x=>m+=\`• \${x.name} x\${x.qty} — \${money(x.price*x.qty,x.currency)}\\n\`);
-   m+=\`\\nComprador: \${buyer}\\nTeléfono: \${$("buyerPhone").value.trim()}\`;
-   if(combo)m+=\`\\nRecibe: \${$("recipient").value.trim()}\\nTeléfono del familiar: \${$("recipientPhone").value.trim()}\\nDirección: \${$("address").value.trim()}\`;
-   m+=\`\\nNotas: \${$("notes").value.trim()}\\n\\nTotal CUP: \${money(order.total_cup,"CUP")}\\nTotal USD: \${money(order.total_usd,"USD")}\`;
-   const url=\`https://wa.me/\${window.STORE_WHATSAPP}?text=\${encodeURIComponent(m)}\`;
+   let m="Pedido "+order.order_number+" — El Súper del Barrio\n\n";
+   cart.forEach(x=>{m+="• "+x.name+" x"+x.qty+" — "+money(x.price*x.qty,x.currency)+"\n";});
+   m+="\nComprador: "+buyer+"\nTeléfono: "+$("buyerPhone").value.trim();
+   if(combo)m+="\nRecibe: "+$("recipient").value.trim()+"\nTeléfono del familiar: "+$("recipientPhone").value.trim()+"\nDirección: "+$("address").value.trim();
+   m+="\nNotas: "+$("notes").value.trim()+"\n\nTotal CUP: "+money(order.total_cup,"CUP")+"\nTotal USD: "+money(order.total_usd,"USD");
+   const url="https://wa.me/"+window.STORE_WHATSAPP+"?text="+encodeURIComponent(m);
    if(popup)popup.location.href=url;else window.location.href=url;
    cart=[];drawCart();
    ["buyer","buyerPhone","recipient","recipientPhone","address","notes"].forEach(id=>$(id).value="");
-   notice(\`Pedido \${order.order_number} guardado. Ahora puedes enviarlo por WhatsApp.\`);
+   notice("Pedido "+order.order_number+" guardado. Ahora puedes enviarlo por WhatsApp.");
   }catch(err){
-   if(popup)popup.close();
-   console.error(err);
-   notice(err.message==="Failed to fetch"?"No se pudo conectar para guardar el pedido. Inténtalo de nuevo.":\`No se pudo guardar el pedido: \${err.message||"error de conexión"}\`);
+   if(popup)popup.close();console.error(err);
+   notice(err.message==="Failed to fetch"?"No se pudo conectar para guardar el pedido. Inténtalo de nuevo.":"No se pudo guardar el pedido: "+(err.message||"error de conexión"));
   }finally{btn.disabled=false;btn.textContent="Enviar pedido por WhatsApp";}
- }
+ };
+
  load();
 })();
