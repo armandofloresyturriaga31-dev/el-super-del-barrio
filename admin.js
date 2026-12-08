@@ -6,11 +6,24 @@
  const msg=(id,t)=>$(id).textContent=t;
  const setIn=on=>{$("login-panel").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);};
  async function loadCats(){const {data,error}=await db.from("categories").select("id,name").order("name");if(error){msg("product-msg","No se pudieron cargar las categorías.");return;}cats=data||[];$("product-category").innerHTML='<option value="">Sin categoría</option>'+cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");}
- async function loadProducts(){const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});if(error){$("admin-products").textContent="No se pudieron cargar los productos.";return;}const rows=data||[];$("admin-products").innerHTML=rows.map(p=>`<div class="admin-row"><div><b>${esc(p.name)}</b><small>${p.product_type==="combo"?"Combo":"Mayorista"} · ${p.active?"Visible":"Oculto"}</small></div><div><button class="quiet edit" data-id="${p.id}">Editar</button> <button class="quiet toggle" data-id="${p.id}" data-active="${p.active}">${p.active?"Ocultar":"Mostrar"}</button></div></div>`).join("")||"Todavía no hay productos.";document.querySelectorAll(".edit").forEach(b=>b.onclick=()=>edit(rows.find(p=>p.id===b.dataset.id)));document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>toggle(b.dataset.id,b.dataset.active==="true"));}
+ async function loadProducts(){const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});if(error){$("admin-products").textContent="No se pudieron cargar los productos.";return;}const rows=data||[];$("admin-products").innerHTML=rows.map(p=>`<div class="admin-row"><div><b>${esc(p.name)}</b><small>${p.product_type==="combo"?"Combo":"Mayorista"} · ${p.active?"Visible":"Oculto"}</small></div><div><button class="quiet edit" data-id="${p.id}">Editar</button> <button class="quiet toggle" data-id="${p.id}" data-active="${p.active}">${p.active?"Ocultar":"Mostrar"}</button> <button class="quiet delete" data-id="${p.id}" data-name="${esc(p.name)}">Eliminar</button></div></div>`).join("")||"Todavía no hay productos.";document.querySelectorAll(".edit").forEach(b=>b.onclick=()=>edit(rows.find(p=>p.id===b.dataset.id)));document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>toggle(b.dataset.id,b.dataset.active==="true"));document.querySelectorAll(".delete").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.id,b.dataset.name));}
  function edit(p){if(!p)return;$("product-id").value=p.id;$("product-name").value=p.name;$("product-description").value=p.description||"";$("product-type").value=p.product_type;$("product-category").value=p.category_id||"";$("price-cup").value=p.price_cup??"";$("price-usd").value=p.price_usd??"";$("combo-usd").value=p.price_usd??"";$("product-image-url").value=p.image_url||"";currentImage=p.image_url||null;$("image-preview").innerHTML=currentImage?`<img src="${esc(currentImage)}" alt="Foto actual">`:"";$("product-active").checked=!!p.active;showPriceFields();window.scrollTo({top:0,behavior:"smooth"});}
  function clearForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;currentImage=null;$("image-preview").innerHTML="";showPriceFields();}
  function showPriceFields(){const combo=$("product-type").value==="combo";$("wholesale-prices").classList.toggle("hidden",combo);$("combo-price").classList.toggle("hidden",!combo);}
  async function toggle(id,active){const {error}=await db.from("products").update({active:!active}).eq("id",id);msg("product-msg",error?"No se pudo cambiar la visibilidad.":"Visibilidad actualizada.");await loadProducts();}
+ async function deleteProduct(id,name){
+  if(!window.confirm(`¿Eliminar definitivamente “${name}”? Esta acción no se puede deshacer.`))return;
+  msg("product-msg","Eliminando producto…");
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){
+   console.error(error);
+   msg("product-msg","No se pudo eliminar. Puede estar vinculado a un pedido anterior; en ese caso, usa Ocultar para retirarlo de la tienda y conservar el historial.");
+   return;
+  }
+  msg("product-msg","Producto eliminado definitivamente.");
+  if($("product-id").value===id)clearForm();
+  await loadProducts();
+ }
 
  const ORDER_STATUSES=["pendiente","confirmado","preparando","listo","entregado","cancelado"];
  async function loadOrders(){
