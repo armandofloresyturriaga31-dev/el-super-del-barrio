@@ -54,9 +54,10 @@
    if(o.recipient_name)html+="<p><b>Recibe:</b> "+esc(o.recipient_name)+" · "+esc(o.recipient_phone||"")+"</p>";
    if(o.delivery_address)html+="<p><b>Dirección:</b> "+esc(o.delivery_address)+"</p>";
    if(o.notes)html+="<p><b>Notas:</b> "+esc(o.notes)+"</p>";
-   html+="</div><div class='order-total'><b>Total CUP: "+Number(o.total_cup||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b><b>Total USD: "+Number(o.total_usd||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b></div></article>";
+   html+="</div><div class='order-total'><b>Total CUP: "+Number(o.total_cup||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b><b>Total USD: "+Number(o.total_usd||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b></div><div class='order-actions'><button type='button' class='quiet order-delete' data-id='"+o.id+"' data-number='"+esc(o.order_number)+"'>Borrar registro</button></div></article>";
    return html;
   }).join("");
+  box.querySelectorAll(".order-delete").forEach(b=>b.onclick=async()=>{if(!confirm("¿Borrar definitivamente el pedido "+b.dataset.number+" y sus artículos? Esta acción no se puede deshacer."))return;b.disabled=true;msg("orders-msg","Borrando pedido…");const items=await db.from("customer_order_items").delete().eq("order_id",b.dataset.id);if(items.error){b.disabled=false;msg("orders-msg","No se pudieron borrar los artículos del pedido. Revisa los permisos.");return;}const order=await db.from("customer_orders").delete().eq("id",b.dataset.id);if(order.error){b.disabled=false;msg("orders-msg","No se pudo borrar el pedido. Revisa los permisos.");return;}msg("orders-msg","Pedido eliminado.");await loadOrders();});
   box.querySelectorAll(".order-status").forEach(s=>s.onchange=async()=>{
    s.disabled=true;
    const update=await db.from("customer_orders").update({status:s.value}).eq("id",s.dataset.id);
