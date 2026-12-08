@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
 const BUCKET=window.PRODUCT_IMAGES_BUCKET||'product-images';
 const ORDER_STATUSES=['pendiente','confirmado','preparando','listo','entregado','cancelado'];
-let categories=[],products=[],zones=[],profile={},sales=[],reviews=[],celebrations=[],heroPreviewUrl=null;
+let categories=[],products=[],zones=[],profile={},sales=[],reviews=[],heroPreviewUrl=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0))+' CUP';
 const msg=(id,text)=>{if($(id))$(id).textContent=text;};
@@ -180,25 +180,6 @@ $('admin-reviews').addEventListener('click',async e=>{
  if(b){b.disabled=true;const {error}=await db.from('customer_reviews').update({status:b.dataset.status}).eq('id',b.dataset.id);notice(error?'No se pudo actualizar la opinión.':b.dataset.status==='approved'?'Opinión publicada.':'Opinión retirada.');await loadReviews();}
  if(del&&confirm('¿Eliminar esta opinión?')){const {error}=await db.from('customer_reviews').delete().eq('id',del.dataset.id);notice(error?'No se pudo borrar la opinión.':'Opinión eliminada.');await loadReviews();}
 });
-async function loadCelebrations(){
- const {data,error}=await db.from('store_celebrations').select('*').order('sort_order').order('name');
- if(error){$('celebrations-list').textContent='No se pudieron cargar las celebraciones.';return;}celebrations=data||[];
- $('celebrations-list').innerHTML=celebrations.map(c=>'<article class="admin-row"><div><b>'+esc(c.name)+(c.is_active?' · ACTIVA':'')+'</b><small>'+esc(c.celebration_date||'Fecha flexible')+' · '+esc(c.decoration_theme)+(c.message?' · '+esc(c.message):'')+'</small></div><div class="actions"><button class="quiet celebration-toggle" data-id="'+esc(c.id)+'" type="button">'+(c.is_active?'Desactivar':'Activar')+'</button><button class="quiet celebration-edit" data-id="'+esc(c.id)+'" type="button">Editar</button><button class="danger celebration-delete" data-id="'+esc(c.id)+'" type="button">Eliminar</button></div></article>').join('')||'<p class="muted">Todavía no hay campañas ni celebraciones.</p>';
-}
-function resetCelebration(){$('celebration-form').reset();$('celebration-id').value='';}
-$('celebration-reset').addEventListener('click',resetCelebration);
-$('celebration-form').addEventListener('submit',async e=>{
- e.preventDefault();const id=$('celebration-id').value,name=$('celebration-name').value.trim();if(name.length<2){msg('celebration-msg','Escribe un nombre de al menos dos caracteres.');return;}
- const record={name,celebration_date:$('celebration-date').value.trim()||null,decoration_theme:$('celebration-theme').value,message:$('celebration-message').value.trim()||null};
- const result=id?await db.from('store_celebrations').update(record).eq('id',id):await db.from('store_celebrations').insert({...record,slug:'custom-'+Date.now(),is_active:false,sort_order:500});
- msg('celebration-msg',result.error?'No se pudo guardar la celebración.':'Celebración guardada.');if(!result.error)resetCelebration();await loadCelebrations();
-});
-$('celebrations-list').addEventListener('click',async e=>{
- const toggle=e.target.closest('.celebration-toggle'),edit=e.target.closest('.celebration-edit'),del=e.target.closest('.celebration-delete');
- if(toggle){const c=celebrations.find(x=>String(x.id)===toggle.dataset.id);if(!c)return;if(!c.is_active){const off=await db.from('store_celebrations').update({is_active:false}).eq('is_active',true);if(off.error){msg('celebration-msg','No se pudo cambiar la decoración activa.');return;}}const r=await db.from('store_celebrations').update({is_active:!c.is_active}).eq('id',c.id);msg('celebration-msg',r.error?'No se pudo actualizar.':'Decoración actualizada.');await loadCelebrations();}
- if(edit){const c=celebrations.find(x=>String(x.id)===edit.dataset.id);if(!c)return;$('celebration-id').value=c.id;$('celebration-name').value=c.name;$('celebration-date').value=c.celebration_date||'';$('celebration-theme').value=c.decoration_theme;$('celebration-message').value=c.message||'';$('celebrations-panel').scrollIntoView({behavior:'smooth'});}
- if(del){const c=celebrations.find(x=>String(x.id)===del.dataset.id);if(!c||!confirm('¿Eliminar '+c.name+'?'))return;const r=await db.from('store_celebrations').delete().eq('id',c.id);msg('celebration-msg',r.error?'No se pudo eliminar.':'Celebración eliminada.');await loadCelebrations();}
-});
 async function loadSales(){
  const {data,error}=await db.from('sales_records').select('*').order('created_at',{ascending:false}).limit(30);
  if(error){$('sales-list').textContent='El registro de ventas estará disponible después de aplicar la actualización de Supabase.';return;}
@@ -232,7 +213,7 @@ async function loadAnalytics(){
  $('top-products').innerHTML=top.length?top.map(([id,n])=>{const p=products.find(x=>String(x.id)===String(id));return '<div class="top-product"><span>'+esc(p?.name||'Producto')+'</span><b>'+n+' consultas</b></div>';}).join(''):'<p class="muted">Todavía no hay consultas de productos registradas.</p>';
  msg('analytics-msg','Período: últimos '+days+' días. Las ventas registradas manualmente no incluyen automáticamente los pedidos de WhatsApp.');
 }
-async function refreshAll(){await Promise.all([loadCategories(),loadProducts(),loadOrders(),loadZones(),loadSettings(),loadReviews(),loadCelebrations(),loadSales()]);await loadAnalytics();}
+async function refreshAll(){await Promise.all([loadCategories(),loadProducts(),loadOrders(),loadZones(),loadSettings(),loadReviews(),loadSales()]);await loadAnalytics();}
 async function boot(){
  const allowed=await isAdmin();if(!allowed){await db.auth.signOut();setLoggedIn(false);msg('login-msg','Esta cuenta no está autorizada como administradora.');return;}
  setLoggedIn(true);await refreshAll();
