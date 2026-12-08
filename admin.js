@@ -213,10 +213,40 @@ async function loadAnalytics(){
  $('top-products').innerHTML=top.length?top.map(([id,n])=>{const p=products.find(x=>String(x.id)===String(id));return '<div class="top-product"><span>'+esc(p?.name||'Producto')+'</span><b>'+n+' consultas</b></div>';}).join(''):'<p class="muted">Todavía no hay consultas de productos registradas.</p>';
  msg('analytics-msg','Período: últimos '+days+' días. Las ventas registradas manualmente no incluyen automáticamente los pedidos de WhatsApp.');
 }
+async function loadAccount(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){msg('account-current','No se pudo leer la cuenta activa.');return;}
+ $('account-current').textContent='Cuenta actual: '+(user.email||'correo no disponible');
+ $('account-email').value=user.email||'';
+}
+$('account-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg('account-msg','Tu sesión no está disponible. Vuelve a entrar.');return;}
+ const nextEmail=$('account-email').value.trim();
+ const password=$('account-password').value;
+ const confirmPassword=$('account-password-confirm').value;
+ const attrs={};
+ if(nextEmail&&nextEmail.toLowerCase()!==String(user.email||'').toLowerCase())attrs.email=nextEmail;
+ if(password){if(password.length<8){msg('account-msg','La contraseña debe tener al menos 8 caracteres.');return;}if(password!==confirmPassword){msg('account-msg','Las contraseñas no coinciden.');return;}attrs.password=password;}
+ if(!Object.keys(attrs).length){msg('account-msg','No hay cambios que guardar.');return;}
+ const button=$('account-form').querySelector('[type="submit"]');button.disabled=true;msg('account-msg','Guardando cambios…');
+ try{
+  const {data,error}=await db.auth.updateUser(attrs);
+  if(error)throw error;
+  $('account-password').value='';$('account-password-confirm').value='';
+  if(attrs.email){
+   msg('account-msg','Solicitud de cambio de correo enviada. Revisa el buzón de confirmación; el nuevo usuario puede requerir verificar el enlace.');
+  }else{msg('account-msg','Contraseña actualizada correctamente.');}
+  $('account-current').textContent='Cuenta actual: '+(data.user?.email||user.email||'correo no disponible');
+  $('account-email').value=data.user?.email||nextEmail;
+ }catch(err){msg('account-msg','No se pudieron guardar los cambios: '+(err.message||'comprueba los datos y vuelve a intentarlo.'));}
+ finally{button.disabled=false;}
+});
 async function refreshAll(){await Promise.all([loadCategories(),loadProducts(),loadOrders(),loadZones(),loadSettings(),loadReviews(),loadSales()]);await loadAnalytics();}
 async function boot(){
  const allowed=await isAdmin();if(!allowed){await db.auth.signOut();setLoggedIn(false);msg('login-msg','Esta cuenta no está autorizada como administradora.');return;}
- setLoggedIn(true);await refreshAll();
+ setLoggedIn(true);await Promise.all([loadAccount(),refreshAll()]);
 }
 $('login').addEventListener('click',async()=>{
  const email=$('email').value.trim(),password=$('password').value;if(!email||!password){msg('login-msg','Escribe tu correo y contraseña.');return;}
